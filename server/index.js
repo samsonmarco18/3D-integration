@@ -10,6 +10,7 @@ const PORT = Number(process.env.PORT) > 0 ? Number(process.env.PORT) : 8787;
 const HOST = process.env.HOST || "127.0.0.1";
 const DIST = resolve(import.meta.dir, "..", "web", "dist");
 const SESSION_TTL_HOURS = 12;
+const secureCookie = process.env.NODE_ENV === "production" ? "; Secure" : "";
 
 /* ------------------------------------------------------------------ */
 /* helpers                                                             */
@@ -171,7 +172,7 @@ route("POST", "/api/auth/login", null, async ({ body }) => {
     { user: publicUser(user) },
     200,
     {
-      "set-cookie": `meridian_sid=${sid}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${
+      "set-cookie": `meridian_sid=${sid}; Path=/; HttpOnly; SameSite=Lax${secureCookie}; Max-Age=${
         SESSION_TTL_HOURS * 3600
       }`,
     }
@@ -181,7 +182,7 @@ route("POST", "/api/auth/login", null, async ({ body }) => {
 route("POST", "/api/auth/logout", null, ({ req }) => {
   const sid = readCookie(req, "meridian_sid");
   if (sid) db.query("DELETE FROM sessions WHERE id = ?").run(sid);
-  return json({ ok: true }, 200, { "set-cookie": "meridian_sid=; Path=/; Max-Age=0" });
+  return json({ ok: true }, 200, { "set-cookie": `meridian_sid=; Path=/; Max-Age=0${secureCookie}` });
 });
 
 route("GET", "/api/auth/me", null, ({ user }) => (user ? json({ user }) : fail("Not authenticated", 401)));
@@ -1130,7 +1131,7 @@ async function serveStatic(pathname) {
   return fail("Not found", 404);
 }
 
-await initPostgres().catch((err) => console.error("[pg] init failed:", err.message));
+await initPostgres();
 
 Bun.serve({
   port: PORT,

@@ -44,9 +44,10 @@ service that serves the built SPA and the API from the same origin.
 4. Optional: set `DATABASE_URL` locally to run against any Postgres, or leave it unset and the app
    stays SQLite-only as above.
 
-Free-tier caveats: the web service sleeps after ~15 minutes idle (the first request wakes it), Render
-limits how long a free database lives, and the enrolment agent needs a publicly reachable URL rather
-than `127.0.0.1`.
+Free-tier caveats: the web service sleeps after ~15 minutes idle (the first request can take about a
+minute to wake it), and Render's free Postgres database expires 30 days after creation. This setup is
+for a free demo; export anything you need to keep before the database expires. The enrolment agent also
+needs a publicly reachable URL rather than `127.0.0.1`.
 
 ## Stack note (read this first)
 

@@ -1,10 +1,17 @@
 node_modules
+**/node_modules
 web/node_modules
 web/dist
 .git
 .logs
+.freebuff
+.cloud-attachments
 server/data.db
 server/data.db-wal
 server/data.db-shm
 *.png
 docs
+archive
+agent
+tools
+LowPolyOfficeTechPack_v1.0

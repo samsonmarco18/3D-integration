@@ -8,12 +8,14 @@ databases:
     databaseName: meridian
     user: meridian
     plan: free
+    region: singapore
 
 services:
   - type: web
     name: meridian-itops
     runtime: docker
     plan: free
+    region: singapore
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/health
     autoDeploy: true
@@ -24,3 +26,5 @@ services:
           property: connectionString
       - key: HOST
         value: 0.0.0.0
+      - key: AGENT_ENROLL_TOKEN
+        generateValue: true

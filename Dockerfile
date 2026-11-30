@@ -4,9 +4,8 @@ FROM oven/bun:1-slim
 
 WORKDIR /app
 
-COPY package.json ./
-COPY web/package.json ./web/package.json
-RUN bun install && cd web && bun install
+COPY web/package.json web/bun.lock ./web/
+RUN cd web && bun install --frozen-lockfile
 
 COPY server ./server
 COPY web ./web

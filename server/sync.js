@@ -86,6 +86,7 @@ export async function initPostgres(log = console) {
 export function scheduleSync() {
   if (!mirror) return;
   if (timer) clearTimeout(timer);
+  mirror.snapshot = snapshotSqlite();
   timer = setTimeout(() => {
     timer = null;
     mirror.sync();

@@ -60,10 +60,14 @@ export class PgMirror {
   }
 
   async push({ tables = Object.keys(this.snapshot) } = {}) {
+    // Keep one consistent view for this transaction. scheduleSync replaces the
+    // snapshot object whenever a write lands, so an in-flight push must not
+    // mix rows captured at different times.
+    const snapshot = this.snapshot;
     await this.query("BEGIN");
     try {
       for (const table of tables) {
-        const { cols, pk, rows } = this.snapshot[table];
+        const { cols, pk, rows } = snapshot[table];
         const colList = cols.map(ident).join(",");
         const placeholders = cols.map((_, i) => `$${i + 1}`).join(",");
         const updates = cols
