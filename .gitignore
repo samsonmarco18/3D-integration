@@ -1,0 +1,11 @@
+node_modules/
+dist/
+web/dist/
+server/data.db
+server/data.db-shm
+server/data.db-wal
+.logs/
+agent/.device.json
+.env
+shot-*.png
+screenshot-office*.png

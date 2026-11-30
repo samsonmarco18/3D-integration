@@ -1,0 +1,14 @@
+{
+  "name": "meridian-itops",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "server": "bun run server/index.js",
+    "web": "cd web && bun run dev",
+    "dev": "bun run server/index.js & cd web && bun run dev",
+    "seed": "bun run server/seed.js",
+    "agent": "bun run agent/agent.js",
+    "simulate": "bun run agent/simulate.js"
+  }
+}

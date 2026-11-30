@@ -1,0 +1,26 @@
+# Render blueprint: one web service plus a free Postgres instance.
+# Deploy with "New +" -> "Blueprint" and point it at this repository.
+#
+# The service creates its own schema in Postgres on first boot, pushes the
+# demo data once, and mirrors every write afterwards (see server/sync.js).
+databases:
+  - name: meridian-db
+    databaseName: meridian
+    user: meridian
+    plan: free
+
+services:
+  - type: web
+    name: meridian-itops
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: meridian-db
+          property: connectionString
+      - key: HOST
+        value: 0.0.0.0

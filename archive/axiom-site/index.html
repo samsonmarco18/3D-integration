@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AXIOM — Vehicle Architecture Lab</title>
+    <meta
+      name="description"
+      content="AXIOM is a structural studio for next-generation transport. One monocoque spine, one adaptive skin, zero compromise between form and frame."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="scene" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+
+    <header class="nav" id="nav">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-word">AXIOM</span>
+        <span class="brand-sub">Vehicle&nbsp;Architecture&nbsp;Lab</span>
+      </a>
+      <nav class="nav-links" aria-label="Sections">
+        <a href="#doctrine"><span>01</span>Doctrine</a>
+        <a href="#platform"><span>02</span>Platform</a>
+        <a href="#concepts"><span>03</span>Concepts</a>
+      </nav>
+      <div class="nav-meta">
+        <span class="pulse" aria-hidden="true"></span>
+        <span>Exhibit live</span>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero-inner">
+          <p class="eyebrow reveal">Studio 001 — Transport structures</p>
+          <h1 class="reveal">
+            Vehicles<br />
+            built like<br />
+            <em>architecture.</em>
+          </h1>
+          <p class="lede reveal">
+            AXIOM designs next-generation transport the way a building is designed: from the
+            load path outward. One structural spine. One adaptive envelope. Nothing carried
+            that isn't holding something up.
+          </p>
+          <div class="hero-actions reveal">
+            <a class="btn btn-primary" href="#platform">Explore the platform</a>
+            <a class="btn btn-ghost" href="#concepts">View concepts</a>
+          </div>
+        </div>
+
+        <div class="hero-foot">
+          <dl class="stats">
+            <div><dt>Drag coefficient</dt><dd>0.16</dd></div>
+            <div><dt>Mass</dt><dd>1,140 <small>kg</small></dd></div>
+            <div><dt>Range</dt><dd>780 <small>km</small></dd></div>
+            <div><dt>0–100</dt><dd>1.9 <small>s</small></dd></div>
+          </dl>
+          <p class="drag-hint"><span aria-hidden="true">↕</span> Drag the exhibit to rotate</p>
+        </div>
+      </section>
+
+      <div class="panel">
+        <section class="section" id="doctrine">
+          <div class="section-head">
+            <p class="eyebrow"><span class="idx">01</span> Doctrine</p>
+            <h2 class="reveal">Structure first. Everything else is surface.</h2>
+          </div>
+
+          <div class="grid-3">
+            <article class="card reveal">
+              <span class="card-idx">A/01</span>
+              <h3>Monocoque spine</h3>
+              <p>
+                A single carbon-ceramic extrusion carries load, cells and coolant. No secondary
+                frame, no seams, no mass doing nothing.
+              </p>
+              <ul class="ticks">
+                <li>41 kg bare structure</li>
+                <li>12,400 Nm/deg torsional</li>
+              </ul>
+            </article>
+
+            <article class="card reveal">
+              <span class="card-idx">A/02</span>
+              <h3>Adaptive skin</h3>
+              <p>
+                Forty-two electro-active panels reshape the envelope between a 0.16 and 0.31
+                drag coefficient as speed and weather demand.
+              </p>
+              <ul class="ticks">
+                <li>42 actuated panels</li>
+                <li>0.09 s full re-profile</li>
+              </ul>
+            </article>
+
+            <article class="card reveal">
+              <span class="card-idx">A/03</span>
+              <h3>Energy field</h3>
+              <p>
+                Four magnetorheological pads hold the chassis 90 mm above grade, replacing
+                springs and dampers with a field you can program.
+              </p>
+              <ul class="ticks">
+                <li>90 mm nominal clearance</li>
+                <li>1.2 kHz response</li>
+              </ul>
+            </article>
+          </div>
+        </section>
+
+        <section class="section" id="platform">
+          <div class="section-head split">
+            <div>
+              <p class="eyebrow"><span class="idx">02</span> Platform</p>
+              <h2 class="reveal">The S-series chassis.</h2>
+            </div>
+            <p class="section-note reveal">
+              One platform, three bodies. Every dimension below is shared across the range —
+              only the envelope and the battery count change.
+            </p>
+          </div>
+
+          <div class="spec-wrap">
+            <dl class="spec-list reveal">
+              <div><dt>Chassis</dt><dd>Carbon-ceramic monocoque</dd></div>
+              <div><dt>Length</dt><dd>5,520 mm</dd></div>
+              <div><dt>Width</dt><dd>2,140 mm</dd></div>
+              <div><dt>Height</dt><dd>1,180 mm</dd></div>
+              <div><dt>Hover clearance</dt><dd>90 mm</dd></div>
+              <div><dt>Powertrain</dt><dd>Quad axial-flux · 780 kW</dd></div>
+              <div><dt>Cell</dt><dd>Solid-state · 148 kWh</dd></div>
+              <div><dt>Drag coefficient</dt><dd>0.16 → 0.31 adaptive</dd></div>
+              <div><dt>Mass</dt><dd>1,140 kg</dd></div>
+              <div><dt>Structure index</dt><dd class="accent">0.42</dd></div>
+            </dl>
+
+            <aside class="panel-note reveal">
+              <p class="mono">Structural index</p>
+              <p class="big-num">0.42</p>
+              <p class="muted">
+                Mass carried per unit of enclosed volume. A conventional GT of the same
+                footprint measures 0.71.
+              </p>
+              <div class="bar"><span style="width: 59%"></span></div>
+              <p class="mono tiny">AXIOM S / 0.42 &nbsp;·&nbsp; legacy GT / 0.71</p>
+            </aside>
+          </div>
+        </section>
+
+        <section class="section" id="concepts">
+          <div class="section-head split">
+            <div>
+              <p class="eyebrow"><span class="idx">03</span> Concepts</p>
+              <h2 class="reveal">Three bodies, one spine.</h2>
+            </div>
+            <p class="section-note reveal">
+              Select a concept to re-skin the exhibit. Each envelope keeps the same structural
+              core and the same field suspension.
+            </p>
+          </div>
+
+          <div class="concepts">
+            <button class="concept reveal is-active" data-accent="#5fe3ff" data-name="Halcyon">
+              <span class="concept-top">
+                <span class="mono">S-01</span>
+                <span class="swatch" style="--sw: #5fe3ff"></span>
+              </span>
+              <strong>Halcyon</strong>
+              <span class="concept-type">Track-biased roadster</span>
+              <span class="concept-meta">
+                <span>2 seats</span><span>520 km</span><span>890 kW</span>
+              </span>
+              <span class="concept-bar"></span>
+            </button>
+
+            <button class="concept reveal" data-accent="#ff9d5c" data-name="Cinder">
+              <span class="concept-top">
+                <span class="mono">R-04</span>
+                <span class="swatch" style="--sw: #ff9d5c"></span>
+              </span>
+              <strong>Cinder</strong>
+              <span class="concept-type">Grand tourer</span>
+              <span class="concept-meta">
+                <span>4 seats</span><span>780 km</span><span>780 kW</span>
+              </span>
+              <span class="concept-bar"></span>
+            </button>
+
+            <button class="concept reveal" data-accent="#a98bff" data-name="Umbra">
+              <span class="concept-top">
+                <span class="mono">V-09</span>
+                <span class="swatch" style="--sw: #a98bff"></span>
+              </span>
+              <strong>Umbra</strong>
+              <span class="concept-type">Autonomous shuttle</span>
+              <span class="concept-meta">
+                <span>6 seats</span><span>640 km</span><span>610 kW</span>
+              </span>
+              <span class="concept-bar"></span>
+            </button>
+          </div>
+
+          <p class="exhibit-status mono">
+            Exhibit material — <span id="exhibit-name">Halcyon</span> / structural core S-series
+          </p>
+        </section>
+
+        <section class="section closing">
+          <p class="eyebrow"><span class="idx">04</span> Enquiries</p>
+          <h2 class="reveal">
+            We build the frame.<br />
+            <em>The city does the rest.</em>
+          </h2>
+          <p class="lede reveal">
+            The technical dossier covers load paths, the adaptive skin kinematics and the full
+            field-suspension model. Available to manufacturers, operators and civic transport
+            authorities.
+          </p>
+          <div class="hero-actions reveal">
+            <a class="btn btn-primary" href="#top">Back to exhibit</a>
+            <a class="btn btn-ghost" href="#platform">Read the platform</a>
+          </div>
+        </section>
+
+        <footer class="footer">
+          <span>AXIOM Vehicle Architecture Lab</span>
+          <span class="mono">Turin · Kyoto · 2041</span>
+          <span class="mono">All exhibits are concepts.</span>
+        </footer>
+      </div>
+    </main>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
