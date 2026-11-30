@@ -141,6 +141,9 @@ export default function Office() {
   function startPlacing(asset) {
     setPending(asset);
     sceneRef.current?.setPending(asset);
+    // On touch screens native HTML drag-and-drop is unavailable. Switching to
+    // click-to-place also needs to reveal the floor so the next tap can land.
+    setDrawer(null);
   }
 
   function cancelPlacing() {
@@ -259,6 +262,9 @@ export default function Office() {
                 onDragStart={(e) => {
                   e.dataTransfer.setData("text/plain", String(a.id));
                   e.dataTransfer.effectAllowed = "copy";
+                  // Keep the drag gesture alive while exposing the stage as its
+                  // drop target, especially on narrow screens.
+                  setDrawer(null);
                 }}
                 onClick={() => (it ? startPlacing(a) : handleSelectAsset(a))}
                 title={it ? "Drag onto the floor (or click, then click the floor)" : a.name}
