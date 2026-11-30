@@ -27,6 +27,7 @@ export default function Office() {
   const [busy, setBusy] = useState(false);
   const [packLoaded, setPackLoaded] = useState(false);
   const [loadError, setLoadError] = useState("");
+  const [drawer, setDrawer] = useState(null);
   const [params] = useSearchParams();
   const { user } = useAuth();
   const it = isIT(user);
@@ -82,15 +83,18 @@ export default function Office() {
     sceneRef.current?.setSelected(selection);
   }, [selection]);
 
-  // Esc aborts a pending placement, same as right-clicking the stage
+  // Esc aborts a pending placement, same as right-clicking the stage; with
+  // nothing being placed it just closes the floating drawer
   useEffect(() => {
-    if (!pending) return undefined;
+    if (!pending && !drawer) return undefined;
     const onKey = (e) => {
-      if (e.key === "Escape") cancelRef.current?.();
+      if (e.key !== "Escape") return;
+      if (pending) cancelRef.current?.();
+      else setDrawer(null);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [pending]);
+  }, [pending, drawer]);
 
   function handleSelectAsset(asset, scene = sceneRef.current) {
     setSelection({ kind: "asset", asset, assetId: asset.id });
@@ -152,18 +156,97 @@ export default function Office() {
   const placed = allAssets.filter((a) => a.workstation_id || a.map_x != null);
   const occupied = stations.filter((s) => allAssets.some((a) => a.workstation_id === s.id)).length;
   const issues = placed.filter((a) => a.health === "warning" || a.health === "critical" || a.health === "offline");
+  const occupancy = stations.length ? Math.round((occupied / stations.length) * 100) : 0;
+
+  const tools = [
+    { id: "inventory", label: "Inventory", icon: <IconBox />, badge: unplaced.length },
+    { id: "legend", label: "Legend", icon: <IconLegend /> },
+    { id: "overview", label: "Overview", icon: <IconStats /> },
+    { id: "settings", label: "Settings", icon: <IconGear /> },
+  ];
+
+  const status = loadError
+    ? { text: `3D environment failed: ${loadError}`, error: true }
+    : pending
+      ? { text: `Place ${pending.asset_tag} — click the floor (Esc to cancel)` }
+      : !packLoaded
+        ? { text: "Loading low-poly models…" }
+        : null;
 
   return (
     <div className="office">
-      <aside className="office-panel">
-        <Card
-          title="Unplaced inventory"
-          subtitle={data ? `${unplaced.length} not on the plan` : "Loading…"}
-          bodyClass="flush"
+      <div
+        className={`office-stage${pending ? " placing" : ""}${dragOver ? " drag-target" : ""}`}
+        ref={stageRef}
+        onDragOver={(e) => {
+          e.preventDefault();
+          e.dataTransfer.dropEffect = "copy";
+          setDragOver(true);
+          sceneRef.current?.previewDrop(e.clientX, e.clientY);
+        }}
+        onDragLeave={() => {
+          setDragOver(false);
+          sceneRef.current?.clearPreview();
+        }}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDragOver(false);
+          const assetId = Number(e.dataTransfer.getData("text/plain"));
+          if (!assetId) return;
+          if (sceneRef.current?.dropAt(assetId, e.clientX, e.clientY) === "outside") {
+            toast("Drop assets inside the floor plan", "error");
+          }
+        }}
+      >
+        <nav className="office-toolbar" aria-label="Office tools">
+          {tools.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              className={`office-tool${drawer === t.id ? " is-active" : ""}`}
+              aria-pressed={drawer === t.id}
+              title={t.label}
+              onClick={() => setDrawer((cur) => (cur === t.id ? null : t.id))}
+            >
+              <span className="office-tool-icon">{t.icon}</span>
+              <span className="office-tool-label">{t.label}</span>
+              {t.badge > 0 && <span className="office-tool-badge">{t.badge}</span>}
+            </button>
+          ))}
+        </nav>
+
+        {status && (
+          <div className={`stage-hint${status.error ? " is-error" : ""}`}>{status.text}</div>
+        )}
+
+        {data && (
+          <div className="stage-tools">
+            <button type="button" className="stage-reset" onClick={() => sceneRef.current?.resetView()}>
+              Reset view
+            </button>
+          </div>
+        )}
+
+        {!selection && (
+          <div className="stage-select-hint">
+            {pending
+              ? "Click the floor to place — Esc to cancel"
+              : it
+                ? "Drag an asset from inventory onto the floor, or click equipment to inspect"
+                : "Click a desk or device to inspect it"}
+          </div>
+        )}
+      </div>
+
+      {drawer === "inventory" && (
+        <Drawer
+          title="Inventory"
+          subtitle={data ? `${unplaced.length} asset${unplaced.length === 1 ? "" : "s"} not on the plan` : "Loading…"}
+          onClose={() => setDrawer(null)}
         >
           <div className="unplaced-list">
             {it && data && unplaced.length > 0 && (
-              <p className="unplaced-hint">Drag a card onto the scene, or click it and then click the floor.</p>
+              <p className="unplaced-hint">Drag a card onto the office, or click it and then click the floor.</p>
             )}
             {!data && <Loading label="Loading inventory" />}
             {data && !it && <p className="small faint">Only IT staff can move assets on the plan.</p>}
@@ -189,9 +272,11 @@ export default function Office() {
               </div>
             ))}
           </div>
-        </Card>
+        </Drawer>
+      )}
 
-        <Card title="Legend" subtitle="Status colours on the plan">
+      {drawer === "legend" && (
+        <Drawer title="Legend" subtitle="Status colours and object types" onClose={() => setDrawer(null)}>
           <div className="legend-grid">
             {LEGEND.map((l) => (
               <span className="legend-chip" key={l.label}>
@@ -199,79 +284,163 @@ export default function Office() {
                 {l.label}
               </span>
             ))}
+          </div>
+          <h4 className="insp-h">Objects</h4>
+          <div className="legend-grid">
             <span className="legend-chip"><i style={{ background: "#3a4757" }} />Desk</span>
             <span className="legend-chip"><i style={{ background: "#263341" }} />Storage</span>
+            <span className="legend-chip"><i style={{ background: "rgba(76, 201, 240, 0.35)" }} />Partition</span>
+            <span className="legend-chip"><i style={{ background: "#4cc9f0" }} />Selection</span>
           </div>
-        </Card>
-      </aside>
+        </Drawer>
+      )}
 
-      <div
-        className={`office-stage${pending ? " placing" : ""}${dragOver ? " drag-target" : ""}`}
-        ref={stageRef}
-        onDragOver={(e) => {
-          e.preventDefault();
-          e.dataTransfer.dropEffect = "copy";
-          setDragOver(true);
-          sceneRef.current?.previewDrop(e.clientX, e.clientY);
-        }}
-        onDragLeave={() => {
-          setDragOver(false);
-          sceneRef.current?.clearPreview();
-        }}
-        onDrop={(e) => {
-          e.preventDefault();
-          setDragOver(false);
-          const assetId = Number(e.dataTransfer.getData("text/plain"));
-          if (!assetId) return;
-          if (sceneRef.current?.dropAt(assetId, e.clientX, e.clientY) === "outside") {
-            toast("Drop assets inside the floor plan", "error");
-          }
-        }}
-      >
-        <div className="stage-hint">
-          {loadError
-            ? `3D environment failed: ${loadError}`
-            : pending
-              ? `Place ${pending.asset_tag} — click the floor (Esc to cancel)`
-              : !packLoaded
-                ? "Loading low-poly models…"
-                : it
-                  ? "Drag an asset from the left, or click equipment to inspect"
-                  : "Click a desk or device to inspect it"}
-        </div>
-        {data && (
-          <div className="stage-overlay">
-            <span><i style={{ background: "var(--accent)" }} />{placed.length} placed</span>
-            <span><i style={{ background: "var(--green)" }} />{occupied}/{stations.length} desks occupied</span>
-            <span><i style={{ background: "var(--red)" }} />{issues.length} with issues</span>
-            <span>Drag to orbit · scroll to zoom</span>
+      {drawer === "overview" && (
+        <Drawer title="Overview" subtitle="Live read-out of the floor plan" onClose={() => setDrawer(null)}>
+          <div className="office-stats">
+            <div className="office-stat">
+              <span>Placed devices</span>
+              <strong>{placed.length}</strong>
+              <small>of {allAssets.length} tracked</small>
+            </div>
+            <div className="office-stat">
+              <span>Desks occupied</span>
+              <strong>{occupied}<em>/{stations.length}</em></strong>
+              <small>{occupancy}% occupancy</small>
+            </div>
+            <div className="office-stat">
+              <span>Unplaced assets</span>
+              <strong>{unplaced.length}</strong>
+              <small>waiting for a spot</small>
+            </div>
+            <div className={`office-stat${issues.length ? " is-warn" : ""}`}>
+              <span>With issues</span>
+              <strong>{issues.length}</strong>
+              <small>warning · critical · offline</small>
+            </div>
           </div>
-        )}
-        {data && (
-          <div className="stage-tools">
-            <button type="button" className="stage-reset" onClick={() => sceneRef.current?.resetView()}>
-              Reset view
+          <h4 className="insp-h">Desk occupancy</h4>
+          <div className="office-meter"><i style={{ width: `${occupancy}%` }} /></div>
+          <p className="insp-note">{occupied} of {stations.length} desks hold at least one device.</p>
+          <h4 className="insp-h">Needs attention</h4>
+          {issues.length === 0 && <p className="insp-note">No health issues on the plan.</p>}
+          {issues.slice(0, 6).map((a) => (
+            <button
+              key={a.id}
+              type="button"
+              className="office-issue"
+              onClick={() => {
+                setDrawer(null);
+                handleSelectAsset(a);
+              }}
+            >
+              <span>
+                <strong>{a.name}</strong>
+                <small>{a.asset_tag} · {a.room_name || a.category}</small>
+              </span>
+              <HealthPill value={a.health} />
             </button>
-          </div>
-        )}
-      </div>
+          ))}
+        </Drawer>
+      )}
 
-      <aside className="office-panel">
-        {data ? (
-          <Inspector
-            selection={selection}
-            it={it}
-            busy={busy}
-            people={data.people}
-            onSelectAsset={handleSelectAsset}
-            onClose={() => setSelection(null)}
-            onReturn={returnAsset}
-          />
-        ) : (
-          <Card title="Inspector"><Loading label="Preparing scene" /></Card>
-        )}
-      </aside>
+      {drawer === "settings" && (
+        <Drawer title="View settings" subtitle="Camera and interaction" onClose={() => setDrawer(null)}>
+          <button
+            type="button"
+            className="office-action"
+            onClick={() => sceneRef.current?.resetView()}
+          >
+            Reset camera to fit the plan
+          </button>
+          <h4 className="insp-h">Controls</h4>
+          <ul className="office-controls">
+            <li><span>Orbit the office</span><kbd>drag</kbd></li>
+            <li><span>Zoom in / out</span><kbd>scroll</kbd></li>
+            <li><span>Cancel placement</span><kbd>esc</kbd></li>
+            <li><span>Deselect</span><kbd>click empty floor</kbd></li>
+          </ul>
+        </Drawer>
+      )}
+
+      {selection && (
+        <aside className="office-drawer office-drawer-inspector" role="dialog" aria-label="Inspector">
+          {data ? (
+            <Inspector
+              selection={selection}
+              it={it}
+              busy={busy}
+              people={data.people}
+              onSelectAsset={handleSelectAsset}
+              onClose={() => setSelection(null)}
+              onReturn={returnAsset}
+            />
+          ) : (
+            <Card title="Inspector"><Loading label="Preparing scene" /></Card>
+          )}
+        </aside>
+      )}
     </div>
+  );
+}
+
+function Drawer({ title, subtitle, onClose, children }) {
+  return (
+    <section className="office-drawer" role="dialog" aria-label={title}>
+      <header className="office-drawer-head">
+        <div>
+          <h2>{title}</h2>
+          {subtitle && <p>{subtitle}</p>}
+        </div>
+        <button type="button" className="icon-btn" onClick={onClose} aria-label="Close">✕</button>
+      </header>
+      <div className="office-drawer-body">{children}</div>
+    </section>
+  );
+}
+
+const iconProps = {
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.6,
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+  "aria-hidden": true,
+};
+
+function IconBox() {
+  return (
+    <svg {...iconProps}>
+      <path d="M12 3 20 7v10l-8 4-8-4V7l8-4Z" />
+      <path d="m4 7 8 4 8-4M12 11v10" />
+    </svg>
+  );
+}
+
+function IconLegend() {
+  return (
+    <svg {...iconProps}>
+      <path d="M4 6h16M4 12h16M4 18h10" />
+      <circle cx="18.5" cy="18" r="1.5" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+function IconStats() {
+  return (
+    <svg {...iconProps}>
+      <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+    </svg>
+  );
+}
+
+function IconGear() {
+  return (
+    <svg {...iconProps}>
+      <circle cx="12" cy="12" r="3.2" />
+      <path d="M12 3.2v2.1M12 18.7v2.1M4.8 7.9l1.8 1.1M17.4 15l1.8 1.1M4.8 16.1l1.8-1.1M17.4 9l1.8-1.1" />
+    </svg>
   );
 }
 

@@ -1187,7 +1187,9 @@ export function createOfficeScene({
     const points = [];
     for (const x of [planBox.min.x, planBox.max.x]) {
       for (const z of [planBox.min.z, planBox.max.z]) {
-        points.push(new THREE.Vector3(x, planCenter.y, z), new THREE.Vector3(x, planBox.max.y, z));
+        // the floor corner (min.y), not the plan centre, is the lowest point on
+        // screen — fitting to the centre let the near corner slip past the edge
+        points.push(new THREE.Vector3(x, planBox.min.y, z), new THREE.Vector3(x, planBox.max.y, z));
       }
     }
     const dir = cameraDir.clone().normalize();
