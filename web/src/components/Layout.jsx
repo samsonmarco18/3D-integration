@@ -53,6 +53,7 @@ export default function Layout() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [title, subtitle] = TITLES[location.pathname] || ["Meridian IT Ops", ""];
   const it = isIT(user);
+  const isOffice = location.pathname === "/office";
 
   useEffect(() => {
     setMenuOpen(false);
@@ -85,7 +86,7 @@ export default function Layout() {
   }, [location.pathname]);
 
   return (
-    <div className={`shell ${menuOpen ? "menu-open" : ""}`}>
+    <div className={`shell${menuOpen ? " menu-open" : ""}${isOffice ? " office-layout" : ""}`}>
       {menuOpen && <button className="sidebar-scrim" type="button" aria-label="Close navigation menu" onClick={() => setMenuOpen(false)} />}
       <aside className="sidebar">
         <div className="brand">

@@ -269,6 +269,19 @@ button {
   min-height: 100vh;
 }
 
+.shell.office-layout {
+  height: 100vh;
+  height: 100dvh;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.office-layout .main {
+  min-height: 0;
+  overflow: hidden;
+}
+
 .sidebar {
   position: sticky;
   top: 0;
@@ -2200,6 +2213,11 @@ select {
 @media (max-width: 900px) {
   .shell {
     grid-template-columns: 1fr;
+  }
+
+  .shell.office-layout {
+    height: 100vh;
+    height: 100dvh;
   }
 
   .sidebar {
