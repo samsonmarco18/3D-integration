@@ -269,7 +269,7 @@ export default function Office() {
                 onClick={() => (it ? startPlacing(a) : handleSelectAsset(a))}
                 title={it ? "Drag onto the floor (or click, then click the floor)" : a.name}
               >
-                {it && <span className="drag-grip" aria-hidden="true" />}
+                {it && <AssetIcon category={a.category} />}
                 <span className="unplaced-text">
                   <strong>{a.name}</strong>
                   <small>{a.category}</small>
@@ -446,6 +446,25 @@ function IconGear() {
     <svg {...iconProps}>
       <circle cx="12" cy="12" r="3.2" />
       <path d="M12 3.2v2.1M12 18.7v2.1M4.8 7.9l1.8 1.1M17.4 15l1.8 1.1M4.8 16.1l1.8-1.1M17.4 9l1.8-1.1" />
+    </svg>
+  );
+}
+
+function AssetIcon({ category }) {
+  const type = category?.toLowerCase();
+  return (
+    <svg className="asset-icon" {...iconProps}>
+      {type === "laptop" ? (
+        <><rect x="5" y="4" width="14" height="11" rx="1.5" /><path d="M3 19h18l-1.5-3H4.5L3 19Z" /></>
+      ) : type === "monitor" ? (
+        <><rect x="3.5" y="4" width="17" height="12" rx="1.5" /><path d="M12 16v4m-4 0h8" /></>
+      ) : type === "tablet" || type === "phone" ? (
+        <><rect x="6" y="2.5" width="12" height="19" rx="2" /><path d="M11 18.5h2" /></>
+      ) : type === "desktop" ? (
+        <><rect x="2.5" y="4" width="13" height="11" rx="1.5" /><path d="M9 15v4m-3 0h6" /><rect x="18" y="5" width="3.5" height="14" rx="1" /></>
+      ) : (
+        <><path d="m12 3 8 4v10l-8 4-8-4V7l8-4Z" /><path d="m4 7 8 4 8-4M12 11v10" /></>
+      )}
     </svg>
   );
 }

@@ -59,6 +59,15 @@ export default function Layout() {
   }, [location.pathname]);
 
   useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
+
+  useEffect(() => {
     let alive = true;
     api("/dashboard")
       .then((d) => {
@@ -77,6 +86,7 @@ export default function Layout() {
 
   return (
     <div className={`shell ${menuOpen ? "menu-open" : ""}`}>
+      {menuOpen && <button className="sidebar-scrim" type="button" aria-label="Close navigation menu" onClick={() => setMenuOpen(false)} />}
       <aside className="sidebar">
         <div className="brand">
           <span className="brand-mark" aria-hidden="true" />
